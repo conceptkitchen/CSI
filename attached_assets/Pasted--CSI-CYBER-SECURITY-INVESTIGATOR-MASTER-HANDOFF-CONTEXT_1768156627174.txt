@@ -1,0 +1,571 @@
+🕵️‍♂️ CSI: CYBER SECURITY INVESTIGATOR
+MASTER HANDOFF & CONTEXT DOCUMENT
+
+(Single-file, maximum-context specification for coding agents & builders)
+
+0. WHY THIS DOCUMENT EXISTS
+
+This document exists because:
+
+You are building a non-trivial agentic system
+
+The system must:
+
+feel real to judges
+
+be defensible to auditors
+
+be implementable by a coding agent
+
+Context loss would destroy correctness
+
+This document consolidates:
+
+product vision
+
+technical architecture
+
+agent behavior
+
+compliance philosophy
+
+demo narrative
+
+UI intent
+
+sponsor usage
+
+guardrails
+
+failure modes
+
+If something conflicts with this document, this document wins.
+
+1. WHAT YOU ARE BUILDING (ONE PARAGRAPH VERSION)
+
+CSI: Cyber Security Investigator is an agentic security system that treats every security incident like a formal investigation instead of a ticket.
+
+It ingests a security finding (e.g., a critical RCE), coordinates specialized agents to analyze risk, design preventive/detective/corrective/deterrent controls, generates auditor-ready evidence, validates completeness, and fails loudly if anything is missing.
+
+CSI does not replace security tools, engineers, or compliance platforms.
+It disciplines and coordinates them into a complete, explainable response.
+
+2. THE CORE PROBLEM CSI SOLVES
+
+Modern security stacks fail between tools, not within them.
+
+What exists today:
+
+scanners find issues
+
+SIEMs alert
+
+SOAR automates actions
+
+compliance tools collect evidence
+
+What’s missing:
+
+a system that guarantees complete response
+
+consistency under pressure
+
+explainability after the fact
+
+evidence that maps cleanly to audits
+
+Teams intend to:
+
+prevent recurrence
+
+add detection
+
+remediate safely
+
+deter attackers
+
+document everything
+
+In practice:
+
+steps get skipped
+
+evidence is uneven
+
+responses vary by engineer
+
+audits become painful
+
+CSI exists to make “doing it right” the default behavior.
+
+3. WHAT CSI IS / IS NOT (BOUNDARIES)
+CSI IS:
+
+a coordination layer
+
+a reasoning layer
+
+a validation layer
+
+an evidence generation system
+
+CSI IS NOT:
+
+a vulnerability scanner
+
+a SIEM
+
+a SOAR platform
+
+a compliance replacement
+
+an auto-patching system
+
+a dashboard-first product
+
+Memorable framing:
+
+“Most tools tell you something happened.
+CSI makes sure you responded properly.”
+
+4. THE 4D CONTROL MODEL (FOUNDATIONAL)
+
+Every CSI investigation must address all four control dimensions:
+
+1. Prevent
+
+How do we stop this class of issue from happening again?
+
+Examples:
+
+guardrails
+
+policy
+
+config
+
+access control
+
+2. Detect
+
+If someone tries this again, how will we know?
+
+Examples:
+
+detection logic
+
+logs to enable
+
+query drafts
+
+3. Correct
+
+How do we fix this safely?
+
+Examples:
+
+remediation steps
+
+rollback plans
+
+verification steps
+
+governance
+
+4. Deter
+
+How do we raise attacker cost or add early warning?
+
+Examples:
+
+rate limits
+
+friction
+
+canaries
+
+step-up auth
+
+Skipping a D is considered failure.
+
+5. THE AGENTIC SWARM (WHO DOES WHAT)
+
+CSI is implemented as a disciplined agent swarm, not a chatty LLM.
+
+Agents do not talk to each other directly.
+
+They coordinate via a shared Case object and are orchestrated by a Case Captain.
+
+Agent List (Canonical)
+
+Case Captain — Orchestrator
+
+Profiler — Risk analysis
+
+Preventive Controls Agent — Prevention design
+
+Detective Controls Agent — Detection engineering
+
+Corrective Controls Agent — Remediation planning
+
+Deterrent Controls Agent — Attacker friction
+
+Reporting Agent — Technical case file
+
+Compliance Agent — Auditor-ready mapping
+
+Kalibr Agent — Quality review & scoring
+
+Each agent:
+
+has a single responsibility
+
+owns exactly one section of the case
+
+produces required artifacts
+
+must obey guardrails
+
+6. THE CASE OBJECT (SOURCE OF TRUTH)
+
+Everything revolves around a single Case object.
+
+Agents:
+
+read completed upstream sections
+
+write only to their own section
+
+never overwrite others
+
+Case Object Contains:
+
+case_id
+
+status (open → running → closed | failed)
+
+finding
+
+risk_summary
+
+controls:
+
+prevent
+
+detect
+
+correct
+
+deter
+
+reporting
+
+compliance
+
+quality_review
+
+assumptions
+
+artifacts
+
+history (timeline)
+
+If it’s not in the Case object or out/, it doesn’t exist.
+
+7. ORCHESTRATION & COORDINATION (CRITICAL)
+Execution Order (Fixed)
+
+Profiler
+
+Preventive
+
+Detective
+
+Corrective
+
+Deterrent
+
+Reporting
+
+Compliance
+
+Kalibr
+
+Validation
+
+If any step fails:
+
+execution halts
+
+case is marked failed
+
+UI shows why
+
+The Case Captain:
+
+dispatches agents
+
+enforces order
+
+enforces guardrails
+
+runs validation
+
+closes or fails the case
+
+The Case Captain never invents data and never fixes gaps.
+
+8. ANTI-HALLUCINATION & VALIDATION PHILOSOPHY
+
+CSI is intentionally strict.
+
+Rules:
+
+Claims must reference evidence
+
+Assumptions must be explicit
+
+Required artifacts must exist
+
+Missing evidence = failure
+
+This is not a bug — it’s a feature.
+
+“Passing without evidence is worse than failing loudly.”
+
+9. REQUIRED OUTPUT ARTIFACTS (NON-NEGOTIABLE)
+
+Every successful case must produce:
+
+out/
+├── ticket.md
+├── executive_summary.md
+├── preventive.md
+├── detective.md
+├── corrective.md
+├── deterrent.md
+├── compliance.json
+├── delve_evidence_payload.json
+├── proxlock_policy.yaml
+├── nevermined_usage.jsonl
+├── kalibr_score.json
+└── kalibr_notes.md
+
+
+Validation fails if any are missing.
+
+10. SPONSOR USAGE (REAL, DEFENSIBLE)
+OpenAI
+
+reasoning only
+
+no autonomous action
+
+used by all agents
+
+CrewAI
+
+orchestration
+
+agent ordering
+
+handoffs
+
+ProxLock
+
+preventive policy generation
+
+enforcement intent, not deployment
+
+ZeroDB
+
+memory & recall
+
+learning across cases
+
+Nevermined
+
+governed remediation intent
+
+rollback accountability
+
+Kalibr
+
+investigation quality review
+
+completeness & proportionality scoring
+
+MCP / Cline
+
+tool permissions
+
+scope enforcement
+
+hallucination prevention
+
+Do not claim usage beyond this.
+
+11. COMPLIANCE PHILOSOPHY (VANTA / DELVE)
+
+CSI does not replace compliance platforms.
+
+It:
+
+generates structured evidence
+
+maps artifacts to SOC 2-style controls
+
+feeds GRC tools
+
+Auditors care about:
+
+consistency
+
+traceability
+
+evidence
+
+CSI enforces all three.
+
+Correct sentence:
+
+“CSI generates the evidence Vanta or Delve expects — automatically, from real investigations.”
+
+12. UI PHILOSOPHY & BRAND
+
+The UI is a case review console, not a SOC dashboard.
+
+Design Principles:
+
+calm
+
+precise
+
+readable
+
+non-alarmist
+
+serious
+
+No:
+
+badges
+
+animations
+
+hype
+
+vanity charts
+
+The UI renders truth, not promises.
+
+Key Sections:
+
+Case overview
+
+Executive summary (hero)
+
+4D controls
+
+Compliance
+
+Kalibr review
+
+Artifacts panel
+
+History (optional)
+
+If an artifact exists, you can open it live.
+
+13. DEMO NARRATIVE (WHAT JUDGES SEE)
+
+One command runs one case
+
+Risk is assessed
+
+4D controls are designed
+
+Reports are generated
+
+Compliance evidence appears
+
+Kalibr scores the response
+
+Validation passes or fails
+
+UI shows everything
+
+If something breaks, CSI explains why.
+
+14. GO-TO-MARKET & ROI (FOR JUDGES)
+Target Customer:
+
+Seed–Series B startups
+
+small security teams
+
+SOC 2 pressure
+
+complex stacks
+
+Value:
+
+fewer skipped steps
+
+faster audits
+
+less scramble
+
+institutional memory
+
+Pricing Intuition:
+
+per app / environment
+
+low four figures / month entry
+
+one avoided incident pays for it
+
+15. THREE PHRASES TO MEMORIZE
+
+“Most tools tell you something happened. CSI makes sure you responded properly.”
+
+“We treat incidents as investigations, not tickets.”
+
+“If we can’t explain or prove the response, the system fails.”
+
+16. WHAT SUCCESS LOOKS LIKE
+
+You succeeded if:
+
+one case runs end-to-end
+
+all artifacts exist
+
+validation enforces discipline
+
+UI renders clearly
+
+judges understand the value
+
+nothing is over-claimed
+
+17. FINAL INSTRUCTION TO THE NEXT AGENT
+
+If you are the next coding agent:
+
+Read this document twice
+
+Follow the numbered MDs
+
+Do not invent features
+
+Do not skip validation
+
+Treat out/ as the truth
+
+Fail loudly
+
+If you do this, the demo will land.
+
+END OF MASTER CONTEXT DOCUMENT
